@@ -8,6 +8,14 @@ This project was built as a solution to common stadium bottlenecks: dangerous cr
 
 ---
 
+## 📸 Dashboard Previews
+
+| **👤 Fan View** | **🛡️ Staff View** | **📊 Manager View** |
+|:---:|:---:|:---:|
+| ![Fan View](Image-1.png) | ![Staff View](Image-2.png) | ![Manager View](Image-3.png) |
+
+---
+
 ## 🎯 The Problem
 Attendees at large-scale sporting venues suffer from poor physical event experiences due to:
 - **Crowd Movement:** Dangerous bottlenecks at specific gates while others remain empty.
