@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPL Venue AI Manager — Wankhede Stadium</title>
+  <meta name="description" content="Real-time AI-powered venue management simulation for IPL cricket at Wankhede Stadium">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header id="app-header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">🏏</span>
+        <div>
+          <div class="logo-title">IPL Venue AI</div>
+          <div class="logo-sub">Wankhede Stadium · Mumbai</div>
+        </div>
+      </div>
+    </div>
+    <div class="header-center">
+      <div id="match-ticker">
+        <span class="live-dot" id="live-dot">● LIVE</span>
+        <span id="ticker-teams" class="ticker-teams">MI vs CSK</span>
+        <span id="ticker-score" class="ticker-score">— / —</span>
+        <span id="ticker-over" class="ticker-over">Ov —</span>
+        <span id="match-status-badge" class="status-badge pre">Pre-Match</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="weather-widget">
+        <span id="weather-icon">☀️</span>
+        <div>
+          <span id="weather-temp" class="weather-temp">34°C</span>
+          <span id="weather-desc" class="weather-desc">Sunny · Mumbai</span>
+        </div>
+      </div>
+      <div id="role-switcher">
+        <button class="role-btn active" data-role="fan" onclick="switchRole('fan')">👤 Fan</button>
+        <button class="role-btn" data-role="vendor" onclick="switchRole('vendor')">🍔 Vendor</button>
+        <button class="role-btn" data-role="staff" onclick="switchRole('staff')">🛡️ Staff</button>
+        <button class="role-btn" data-role="manager" onclick="switchRole('manager')">📊 Manager</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIM CONTROLS -->
+  <div id="sim-bar">
+    <div class="sim-left">
+      <span class="sim-label">SIMULATION</span>
+      <button id="btn-playpause" class="sim-btn primary" onclick="toggleSimulation()">▶ Start Match</button>
+      <button class="sim-btn" onclick="resetSimulation()">↺ Reset</button>
+      <div class="speed-group">
+        <span class="sim-label">Speed</span>
+        <button class="speed-btn active" onclick="setSpeed(1,this)">1×</button>
+        <button class="speed-btn" onclick="setSpeed(3,this)">3×</button>
+        <button class="speed-btn" onclick="setSpeed(10,this)">10×</button>
+      </div>
+    </div>
+    <div class="sim-right">
+      <span class="sim-label">JUMP TO:</span>
+      <button class="sim-btn event-btn" onclick="jumpToInningsBreak()">⚡ Innings Break</button>
+      <button class="sim-btn event-btn" onclick="triggerWicket()">🎯 Wicket</button>
+      <button class="sim-btn event-btn" onclick="triggerSix()">💥 SIX!</button>
+      <button class="sim-btn event-btn danger" onclick="triggerEmergency()">🚨 Emergency</button>
+    </div>
+  </div>
+
+  <!-- INNINGS BREAK OVERLAY -->
+  <div id="innings-overlay" class="hidden">
+    <div class="overlay-content">
+      <div class="overlay-icon">🔔</div>
+      <h2>INNINGS BREAK</h2>
+      <p id="innings-score-display"></p>
+      <p class="overlay-sub">AI activating surge management protocols...</p>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main id="main-content">
+
+    <!-- FAN VIEW -->
+    <div id="view-fan" class="view active">
+      <div class="view-grid">
+        <div class="card map-card">
+          <div class="card-header">
+            <h3>🗺️ Stadium Map — Live Crowd</h3>
+            <span class="card-badge" id="fan-fans-count">33,000 fans</span>
+          </div>
+          <canvas id="stadium-canvas" width="520" height="420"></canvas>
+          <div class="map-legend">
+            <span class="legend-item"><span class="dot green"></span>Low</span>
+            <span class="legend-item"><span class="dot yellow"></span>Moderate</span>
+            <span class="legend-item"><span class="dot orange"></span>High</span>
+            <span class="legend-item"><span class="dot red"></span>Congested</span>
+          </div>
+        </div>
+        <div class="side-panel">
+          <div class="card score-card">
+            <div class="card-header"><h3>🏏 Live Score</h3></div>
+            <div class="score-display">
+              <div class="score-team">
+                <span class="team-name" id="fan-batting-team">MI</span>
+                <span class="score-runs" id="fan-score">— / —</span>
+              </div>
+              <div class="score-meta">
+                <span id="fan-overs">Overs: —</span>
+                <span id="fan-rrr">RRR: —</span>
+                <span id="fan-crr">CRR: —</span>
+              </div>
+            </div>
+            <div id="last-ball-strip" class="ball-strip"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>⏱️ Wait Times</h3>
+              <span class="card-badge green-badge">Live</span>
+            </div>
+            <div id="fan-queues" class="queue-list"></div>
+          </div>
+          <div class="card notif-card">
+            <div class="card-header"><h3>🔔 Smart Alerts</h3></div>
+            <div id="fan-notifications" class="notif-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card order-card">
+        <div class="card-header"><h3>🛒 In-Seat Order</h3><span class="card-badge">Seat B-14</span></div>
+        <div class="order-grid">
+          <div class="menu-item" onclick="placeOrder('Vada Pav',40)"><span>🫓</span><span>Vada Pav</span><span>₹40</span><button class="add-btn">+</button></div>
+          <div class="menu-item" onclick="placeOrder('Cold Drink',60)"><span>🥤</span><span>Cold Drink</span><span>₹60</span><button class="add-btn">+</button></div>
+          <div class="menu-item" onclick="placeOrder('Popcorn',80)"><span>🍿</span><span>Popcorn</span><span>₹80</span><button class="add-btn">+</button></div>
+          <div class="menu-item" onclick="placeOrder('Water',20)"><span>💧</span><span>Water</span><span>₹20</span><button class="add-btn">+</button></div>
+          <div class="menu-item" onclick="placeOrder('Samosa',35)"><span>🔺</span><span>Samosa</span><span>₹35</span><button class="add-btn">+</button></div>
+          <div class="menu-item" onclick="placeOrder('Ice Cream',90)"><span>🍦</span><span>Ice Cream</span><span>₹90</span><button class="add-btn">+</button></div>
+        </div>
+        <div id="order-toast" class="order-toast hidden"></div>
+      </div>
+    </div>
+
+    <!-- VENDOR VIEW -->
+    <div id="view-vendor" class="view hidden">
+      <div class="view-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>📋 Live Order Queue</h3>
+            <span class="card-badge" id="vendor-order-count">0 orders</span>
+          </div>
+          <div id="vendor-orders" class="order-queue"></div>
+        </div>
+        <div class="side-panel">
+          <div class="card">
+            <div class="card-header"><h3>📈 Demand Forecast</h3></div>
+            <div class="forecast-label">Next 15 mins predicted demand:</div>
+            <div id="demand-bars" class="demand-bars"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📦 Inventory Status</h3></div>
+            <div id="inventory-list" class="inventory-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>💰 Stall KPIs</h3></div>
+            <div id="vendor-kpis" class="kpi-mini-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAFF VIEW -->
+    <div id="view-staff" class="view hidden">
+      <div class="view-grid">
+        <div class="card">
+          <div class="card-header"><h3>🚨 Zone Alerts</h3><span id="alert-count-badge" class="card-badge red-badge">0 alerts</span></div>
+          <div id="staff-alerts" class="alert-list"></div>
+        </div>
+        <div class="side-panel">
+          <div class="card">
+            <div class="card-header"><h3>✅ Task Board</h3></div>
+            <div id="staff-tasks" class="task-list"></div>
+          </div>
+          <div class="card emergency-card">
+            <div class="card-header"><h3>🚑 Emergency Controls</h3></div>
+            <div class="emergency-btns">
+              <button class="emg-btn medical" onclick="dispatchMedical()">🚑 Dispatch Medical</button>
+              <button class="emg-btn security" onclick="dispatchSecurity()">🛡️ Deploy Security</button>
+              <button class="emg-btn fire" onclick="triggerEvacuation()">🚒 Evacuation Alert</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📡 Zone Occupancy</h3></div>
+            <div id="staff-zone-bars" class="zone-bar-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGER VIEW -->
+    <div id="view-manager" class="view hidden">
+      <div class="kpi-strip" id="manager-kpi-strip">
+        <div class="kpi-card"><div class="kpi-value" id="kpi-fans">33,000</div><div class="kpi-label">Total Fans</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-avgwait">0 min</div><div class="kpi-label">Avg Queue Wait</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-orders">0</div><div class="kpi-label">Orders Placed</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-alerts">0</div><div class="kpi-label">Active Alerts</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-congested">0</div><div class="kpi-label">Congested Zones</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-revenue">₹0</div><div class="kpi-label">F&amp;B Revenue</div></div>
+      </div>
+      <div class="view-grid">
+        <div class="card map-card">
+          <div class="card-header">
+            <h3>🔥 Live Crowd Heatmap</h3>
+            <span id="manager-match-state" class="card-badge status-badge pre">Pre-Match</span>
+          </div>
+          <canvas id="heatmap-canvas" width="520" height="420"></canvas>
+          <div class="map-legend">
+            <span class="legend-item"><span class="dot green"></span>Low (&lt;60%)</span>
+            <span class="legend-item"><span class="dot yellow"></span>Moderate (60-80%)</span>
+            <span class="legend-item"><span class="dot orange"></span>High (80-90%)</span>
+            <span class="legend-item"><span class="dot red"></span>Critical (&gt;90%)</span>
+          </div>
+        </div>
+        <div class="side-panel">
+          <div class="card ai-card">
+            <div class="card-header">
+              <h3>🤖 AI Recommendations</h3>
+              <span class="card-badge pulse-badge">Live AI</span>
+            </div>
+            <div id="ai-recommendations" class="ai-recs-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📢 Broadcast Message</h3></div>
+            <div class="broadcast-form">
+              <select id="broadcast-zone">
+                <option value="all">All Fans</option>
+                <option value="north">North Stand</option>
+                <option value="south">South Stand</option>
+                <option value="east">East Stand</option>
+                <option value="west">West Stand</option>
+              </select>
+              <input type="text" id="broadcast-msg" placeholder="Type message to fans..." />
+              <button class="sim-btn primary" onclick="broadcastMessage()">📤 Send</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>👮 Staff Dispatch</h3></div>
+            <div id="dispatch-panel" class="dispatch-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ACTIVITY LOG -->
+  <div id="activity-log">
+    <div class="log-header">
+      <span>📟 Activity Log</span>
+      <button class="log-clear" onclick="clearLog()">Clear</button>
+    </div>
+    <div id="log-entries"></div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
